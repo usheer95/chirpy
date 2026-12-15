@@ -1,6 +1,17 @@
+// Migration imports for drizzle orm
+import postgres from "postgres";
+import { migrate } from "drizzle-orm/postgres-js/migrator"
+import { drizzle } from "drizzle-orm/postgres-js"
+
 import express, { type Express, type Response, type Request, request, NextFunction, response } from "express";
 import { config } from "./config.js";
 import {z} from "zod";
+
+
+// Routine automated migration step on node server start up
+const migrationClient = postgres(config.api.dbURL, { max: 1});
+await migrate(drizzle(migrationClient), config.db.migrationConfig);
+
 
 class BadRequest extends Error 
 {
@@ -26,7 +37,7 @@ function removeProfane(body: string) : string
 
 function middlewareMetricInc(req: Request, res: Response, next: NextFunction) : void
 {
-    config.fileServerHits++;
+    config.api.fileServerHits++;
     next();
 }
 
@@ -99,7 +110,7 @@ adminRouter.get('/metrics', (request, response) => {
     response.send(`<html>
                        <body>
                            <h1>Welcome, Chirpy Admin</h1>
-                           <p>Chirpy has been visited ${config.fileServerHits} times!</p>
+                           <p>Chirpy has been visited ${config.api.fileServerHits} times!</p>
                        </body>
                    </html>`
     );
@@ -107,7 +118,7 @@ adminRouter.get('/metrics', (request, response) => {
 
 adminRouter.post('/reset', (request, response) => {
 
-    config.fileServerHits = 0;
+    config.api.fileServerHits = 0;
     response.send("Reset complete");
 });
 

@@ -4,5 +4,5 @@ import postgres from "postgres"
 import * as schema from "./schema.js";
 import { config } from "../config.js";
 
-const conn = postgres(config.dbURL);
+const conn = postgres(config.api.dbURL);
 export const db = drizzle(conn, {schema});
