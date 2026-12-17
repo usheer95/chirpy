@@ -1,5 +1,7 @@
 
 import type { MigrationConfig } from "drizzle-orm/migrator";
+import { platform } from "node:os";
+import { env } from "node:process";
 
 // Load environment variables from .env file
 process.loadEnvFile()
@@ -15,8 +17,9 @@ function envOrThrow(key: string) : string
 
 type ApiConfig = {
     fileServerHits: number,
-    dbURL: string
-    port: number
+    dbURL: string,
+    port: number,
+    platform: string
 }
 
 type DBConfig = {
@@ -34,7 +37,7 @@ const migrationConfig: MigrationConfig = {
 }
 
 export let config: Config =  {
-    api: {fileServerHits: 0, dbURL: envOrThrow("DB_URL"), port: Number(envOrThrow("PORT"))},
+    api: {fileServerHits: 0, dbURL: envOrThrow("DB_URL"), port: Number(envOrThrow("PORT")), platform: envOrThrow("PLATFORM")},
     db: {conn: "", migrationConfig}
 }
 

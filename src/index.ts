@@ -4,7 +4,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator"
 import { drizzle } from "drizzle-orm/postgres-js"
 
 // API imports
-import express, { type Express, type Response, type Request, request, NextFunction, response } from "express";
+import express, { type Express } from "express";
 import { middlewareHandleError, middlewareLogResponse, middlewareMetricInc } from "./middleware.js";
 
 // API Routers
@@ -30,7 +30,7 @@ app.use("/", middlewareLogResponse);
 app.use("/app", middlewareMetricInc, express.static("./src/app"));
 
 // Routers
-app.use("/admin", adminRouter)
+app.use("/admin", adminRouter);
 
 app.use("/api", apiRouter);
 

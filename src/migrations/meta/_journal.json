@@ -8,6 +8,20 @@
       "when": 1792737725968,
       "tag": "0000_abandoned_tusk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797493928383,
+      "tag": "0001_known_blizzard",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797494221389,
+      "tag": "0002_tiresome_firebrand",
+      "breakpoints": true
     }
   ]
 }

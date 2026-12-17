@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { config } from "../config.js";
+import { deleteAllUsers } from "../db/queries/users.js";
 
 const adminRouter = Router();
 
@@ -14,10 +15,22 @@ adminRouter.get('/metrics', (request, response) => {
     );
 });
 
-adminRouter.post('/reset', (request, response) => {
+adminRouter.post('/reset', async (request, response) => {
 
+    if(config.api.platform !== "dev") {
+        return response.sendStatus(403);
+    }
+
+    await deleteAllUsers();
     config.api.fileServerHits = 0;
-    response.send("Reset complete");
+    return response.send("Reset complete");
 });
 
 export default adminRouter;
+
+
+
+// Testing
+/*
+curl -X POST localhost:8080/admin/reset
+*/
