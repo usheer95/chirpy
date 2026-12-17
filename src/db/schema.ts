@@ -1,5 +1,4 @@
 import {pgTable, timestamp, varchar, uuid } from "drizzle-orm/pg-core";
-import { email } from "zod";
 
 export const users = pgTable("users", {
     id: uuid("id").primaryKey().defaultRandom(),
