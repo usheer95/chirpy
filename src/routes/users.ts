@@ -1,16 +1,15 @@
-import { Router, Request, Response, response } from "express";
-import { createUser } from "../db/queries/users.js";
-import { NewUser } from "../db/schema.js";
-import { resourceUsage } from "node:process";
+import { Router, Request, Response } from "express";
+import { insertUser } from "../db/queries/users.js";
+import { NewUser, User, PublicUser, getPublicUser } from "../db/schema.js";
+import * as auth from "../auth.js";
 
-import {email, z} from "zod";
+import { z } from "zod";
 import { BadRequest } from "../error.js";
-import { stat } from "node:fs";
 
 const usersRouter = Router();
 
 // Expected request form
-const createUserRequestSchema = z.object({"email": z.email()})
+const createUserRequestSchema = z.object({"email": z.email(), "password": z.string()})
 
 usersRouter.post("/", async (request: Request, response: Response) => {
 
@@ -19,16 +18,19 @@ usersRouter.post("/", async (request: Request, response: Response) => {
 
     if (validatedRequest.success) {
 
-        const email: string = validatedRequest.data.email;
-        const newUser: NewUser = {
-            email: email
+        const userToInsert: NewUser = {
+            email: validatedRequest.data.email,
+            hashedPassword: await auth.hashPassword(validatedRequest.data.password)
         }
 
-        const newCreatedUser: NewUser = await createUser({email: email});
-        console.log(newCreatedUser);
-        response.status(201).send(JSON.stringify(newCreatedUser));
+        const insertedUser : User = await insertUser(userToInsert);
+        const publicUser: PublicUser = getPublicUser(insertedUser);
+
+        response.status(201).send(JSON.stringify(publicUser));
+
     } else {
-        throw new BadRequest("Invalid request, please check request includes a valid email address.")
+
+        throw new BadRequest(`${validatedRequest.error}`);
     }
 });
 

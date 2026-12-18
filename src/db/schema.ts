@@ -21,3 +21,11 @@ export type NewChirp = typeof chirps.$inferInsert;
 
 export type User = typeof users.$inferSelect;
 export type Chirp = typeof chirps.$inferSelect;
+
+export type PublicUser = Omit<User, "hashedPassword">;
+
+export function getPublicUser(user: User) : PublicUser
+{
+    const {hashedPassword: _ , ...publicUserFields } = user;
+    return publicUserFields;
+}

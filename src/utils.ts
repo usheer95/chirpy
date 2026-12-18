@@ -14,4 +14,3 @@ export function removeProfane(body: string) : string
     return bodyArr.join(' ');
 }
 
-

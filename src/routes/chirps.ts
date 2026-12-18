@@ -3,8 +3,6 @@ import {json, z} from "zod";
 import { createChirp, selectChipById, selectChirps } from "../db/queries/chirps.js";
 import { BadRequest } from "../error.js";
 import { removeProfane } from "../utils.js";
-import { chirps, Chirp} from "../db/schema.js";
-import { request } from "node:http";
 
 // Validation Schemas
 const chirpSchema = z.object({"userId": z.string(), "body": z.string().max(140)});
