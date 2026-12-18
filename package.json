@@ -27,6 +27,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "argon2": "^0.45.3",
     "drizzle-orm": "^0.45.4",
     "express": "^5.2.1",
     "postgres": "^3.4.9",
