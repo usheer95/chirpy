@@ -1,5 +1,16 @@
 import * as argon from "argon2"
+import jwt, { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken"
+import type { JwtPayload } from "jsonwebtoken"
 
+type TokenPayload = Required<Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">>
+
+export class TokenValidationError extends Error {
+    constructor(public readonly code: "expired" | "invalid" | "token not active", options?: ErrorOptions)
+    {
+        super(`Token ${code}`, options);
+        this.name = "AuthError";
+    }
+}
 
 export async function hashPassword(password: string) : Promise<string>
 {
@@ -10,5 +21,39 @@ export async function hashPassword(password: string) : Promise<string>
 export async function checkPasswordHash(hash: string, password: string) : Promise<boolean>
 {
     const result: boolean = await argon.verify(hash, password);
+
     return result;
+}
+
+export function makeJWT(userID: string, expiresIn: number, secret: string): string
+{
+    const issuedAt: number = Math.floor(Date.now() / 1000); 
+
+    const payload : TokenPayload = { 
+        "iss": "chirpy",
+        "sub": userID,
+        "iat": issuedAt,
+        "exp": issuedAt + expiresIn
+    }
+
+    return jwt.sign(payload, secret);
+};
+
+export function validateJWT(tokenString: string, secret: string) : string 
+{
+    try {
+        const payload: TokenPayload = jwt.verify(tokenString, secret) as TokenPayload;
+        return payload.sub;
+
+    } catch(error) {
+        if (error instanceof TokenExpiredError) {
+            throw new TokenValidationError("expired", {cause: error});
+        }
+
+        if (error instanceof JsonWebTokenError || error instanceof SyntaxError) {
+            throw new TokenValidationError("invalid", {cause: error});
+        }
+
+        throw error; // Unexpected error
+    }
 }
