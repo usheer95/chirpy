@@ -1,6 +1,7 @@
 import * as argon from "argon2"
 import jwt, { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken"
 import type { JwtPayload } from "jsonwebtoken"
+import { BadRequest } from "./error";
 
 type TokenPayload = Required<Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">>
 
@@ -56,4 +57,23 @@ export function validateJWT(tokenString: string, secret: string) : string
 
         throw error; // Unexpected error
     }
+}
+
+export function extractBearerTokenFromAuthHeader(authHeader: string | undefined) : string
+{
+    if (!authHeader) throw new BadRequest("Authorization header is empty");
+
+    const headerParts: string[] = authHeader.split(" ");
+
+    if (headerParts.length !== 2) throw new BadRequest("Invalid authorization header format");
+
+    const type = headerParts.at(0)?.trim();
+
+    if (type !== "Bearer") throw new BadRequest("Expected authorization header type to be Bearer");
+
+    const token = headerParts.at(1)?.trim();
+
+    if (!token) throw new BadRequest("Authorization header doesn't include a token.");
+
+    return token;
 }
