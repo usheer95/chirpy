@@ -1,22 +1,29 @@
 import { Router, Request, Response } from "express";
-import {json, z} from "zod";
+import {z} from "zod";
 import { createChirp, selectChipById, selectChirps } from "../db/queries/chirps.js";
 import { BadRequest } from "../error.js";
 import { removeProfane } from "../utils.js";
+import { getBearerToken, validateJWT } from "../auth.js";
+import { config } from "../config.js"
 
 // Validation Schemas
-const chirpSchema = z.object({"userId": z.string(), "body": z.string().max(140)});
+const chirpSchema = z.object({"body": z.string().max(140)});
 
 const chirpsRouter = Router();
 
 // Create a chirp 
 chirpsRouter.post("/", async (request: Request, response: Response) => {
 
+    // Authenticate request
+    const token = getBearerToken(request)
+    const validatedUserId = validateJWT(token, config.api.secret)
+    
     const validatedChirp = chirpSchema.safeParse(request.body);
 
     if (validatedChirp.success) {
         const cleanedBody = removeProfane(validatedChirp.data.body);
-        const newChirp = await createChirp({userId: validatedChirp.data.userId, body: cleanedBody});
+        const newChirp = await createChirp({userId: validatedUserId, body: cleanedBody});
+
         return response.status(201).send(JSON.stringify(newChirp));
     } else {
         throw new BadRequest(`Invalid chirp ${validatedChirp.error}`);

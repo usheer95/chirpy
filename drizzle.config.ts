@@ -7,6 +7,6 @@ export default defineConfig({
     out: "src/migrations",
     dialect: "postgresql",
     dbCredentials: {
-        url: config.dbURL
+        url: config.db.conn
     },
 });

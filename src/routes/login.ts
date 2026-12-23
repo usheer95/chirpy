@@ -4,12 +4,27 @@ import * as auth from "../auth.js";
 import { z } from "zod";
 import { BadRequest } from "../error.js";
 import { selectUserByEmail } from "../db/queries/users.js";
+import { config } from "../config.js";
 
 // Validation
-const loginRequestSchema = z.object({"email": z.email(), "password": z.string()});
+const loginRequestSchema = z.object({"email": z.email(), "password": z.string(), "expiresInSeconds": z.number().optional()});
 
 // API
 const loginRouter = Router();
+
+const ONE_HOUR_IN_SECONDS=3600
+
+function calculateExpirationTime(expiresInSeconds: number | undefined) 
+{
+    // If not specified default expiration time is 1 hour
+    if (!expiresInSeconds) return ONE_HOUR_IN_SECONDS;
+
+    // Cap expiration time to max of 1 hour
+    if (expiresInSeconds > ONE_HOUR_IN_SECONDS) return ONE_HOUR_IN_SECONDS;
+
+    return expiresInSeconds;
+}
+
 
 loginRouter.post("/", async (request: Request, response: Response) => {
 
@@ -20,6 +35,7 @@ loginRouter.post("/", async (request: Request, response: Response) => {
 
         const password = validation.data.password;
         const email = validation.data.email;
+        const expiresInSeconds = calculateExpirationTime(validation.data.expiresInSeconds);
         
         const selectedUser: User = await selectUserByEmail(email);
 
@@ -35,7 +51,12 @@ loginRouter.post("/", async (request: Request, response: Response) => {
 
         const publicUser: PublicUser = getPublicUser(selectedUser);
 
-        return response.status(200).send(JSON.stringify(publicUser));
+        // create a valid token 
+        const jwt = auth.makeJWT(publicUser.id, expiresInSeconds, config.api.secret);
+
+        const fullResponse = {...publicUser, "token": jwt}
+
+        return response.status(200).send(JSON.stringify(fullResponse));
 
     } else {
         throw new BadRequest(`${validation.error}`);  

@@ -20,6 +20,7 @@ type ApiConfig = {
     dbURL: string,
     port: number,
     platform: string
+    secret: string
 }
 
 type DBConfig = {
@@ -37,7 +38,7 @@ const migrationConfig: MigrationConfig = {
 }
 
 export let config: Config =  {
-    api: {fileServerHits: 0, dbURL: envOrThrow("DB_URL"), port: Number(envOrThrow("PORT")), platform: envOrThrow("PLATFORM")},
+    api: {fileServerHits: 0, dbURL: envOrThrow("DB_URL"), port: Number(envOrThrow("PORT")), platform: envOrThrow("PLATFORM"), secret: envOrThrow("SERVER_SECRET")},
     db: {conn: "", migrationConfig}
 }
 

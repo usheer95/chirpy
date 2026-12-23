@@ -1,7 +1,8 @@
 import * as argon from "argon2"
-import jwt, { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken"
+import jwt from "jsonwebtoken"
 import type { JwtPayload } from "jsonwebtoken"
-import { BadRequest } from "./error";
+import { BadRequest } from "./error.js"
+import { Request } from "express";
 
 type TokenPayload = Required<Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">>
 
@@ -47,11 +48,11 @@ export function validateJWT(tokenString: string, secret: string) : string
         return payload.sub;
 
     } catch(error) {
-        if (error instanceof TokenExpiredError) {
+        if (error instanceof jwt.TokenExpiredError) {
             throw new TokenValidationError("expired", {cause: error});
         }
 
-        if (error instanceof JsonWebTokenError || error instanceof SyntaxError) {
+        if (error instanceof jwt.JsonWebTokenError || error instanceof SyntaxError) {
             throw new TokenValidationError("invalid", {cause: error});
         }
 
@@ -77,3 +78,15 @@ export function extractBearerTokenFromAuthHeader(authHeader: string | undefined)
 
     return token;
 }
+
+export function getBearerToken(req: Request) : string
+{
+    const authHeader = req.get("Authorization")
+
+    if (!authHeader) throw new BadRequest("Unable to authentiate request as no authentication header given.");
+
+    const token = extractBearerTokenFromAuthHeader(authHeader);
+
+    return token
+}
+
